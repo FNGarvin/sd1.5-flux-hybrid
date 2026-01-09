@@ -19,6 +19,7 @@ import glob
 IMAGE_DIR = "media"
 IMAGE_EXTENSIONS = ['*.png', '*.jpg', '*.jpeg', '*.webp']
 OUTPUT_FILE = "index.html"
+GITHUB_URL = "https://github.com/FNGarvin/sd1.5-flux-hybrid"
 
 # Specific display order for the top of the Favorites list.
 FAVORITES_PRIORITY = [
@@ -58,31 +59,33 @@ TIERS = {
 # Tiers to exclude from the final HTML output.
 HIDDEN_TIERS = ["Poor"]
 
-HTML_HEADER = """<!DOCTYPE html>
+HTML_HEADER = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SD1.5 -> Flux.2 Frankenflow</title>
     <style>
-        :root { --bg: #121212; --card: #1e1e1e; --text: #e0e0e0; --accent: #bb86fc; }
-        body { font-family: sans-serif; background: var(--bg); color: var(--text); padding: 40px; margin: 0; }
-        header { text-align: center; margin-bottom: 60px; border-bottom: 1px solid #333; padding-bottom: 20px; }
-        h1 { margin: 0; font-size: 2.5rem; }
-        .subtitle { color: #888; margin-top: 10px; font-style: italic; }
-        .tier-section { margin-bottom: 80px; }
-        .tier-title { font-size: 1.8rem; color: var(--accent); border-left: 4px solid var(--accent); padding-left: 15px; margin-bottom: 20px; }
-        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        :root {{ --bg: #121212; --card: #1e1e1e; --text: #e0e0e0; --accent: #bb86fc; }}
+        body {{ font-family: sans-serif; background: var(--bg); color: var(--text); padding: 40px; margin: 0; }}
+        header {{ text-align: center; margin-bottom: 60px; border-bottom: 1px solid #333; padding-bottom: 20px; }}
+        h1 {{ margin: 0; font-size: 2.5rem; }}
+        .subtitle {{ color: #888; margin-top: 10px; font-style: italic; }}
+        .repo-link {{ display: inline-block; margin-top: 15px; color: var(--accent); text-decoration: none; border: 1px solid var(--accent); padding: 5px 15px; border-radius: 20px; transition: all 0.2s; }}
+        .repo-link:hover {{ background: var(--accent); color: #000; }}
+        .tier-section {{ margin-bottom: 80px; }}
+        .tier-title {{ font-size: 1.8rem; color: var(--accent); border-left: 4px solid var(--accent); padding-left: 15px; margin-bottom: 20px; }}
+        .gallery-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }}
         
         /* Card Styles */
-        .card { background: var(--card); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: transform 0.2s; }
-        .card:hover { transform: translateY(-5px); }
-        .card img { width: 100%; display: block; cursor: pointer; }
-        .card-info { padding: 15px; text-align: center; }
-        .artist { font-weight: bold; display: block; font-size: 1.1rem; }
+        .card {{ background: var(--card); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: transform 0.2s; }}
+        .card:hover {{ transform: translateY(-5px); }}
+        .card img {{ width: 100%; display: block; cursor: pointer; }}
+        .card-info {{ padding: 15px; text-align: center; }}
+        .artist {{ font-weight: bold; display: block; font-size: 1.1rem; }}
 
         /* Lightbox Styles */
-        #lightbox {
+        #lightbox {{
             display: none;
             position: fixed;
             z-index: 1000;
@@ -94,21 +97,21 @@ HTML_HEADER = """<!DOCTYPE html>
             align-items: center;
             justify-content: center;
             flex-direction: column;
-        }
-        #lightbox img {
+        }}
+        #lightbox img {{
             max-width: 85%;
             max-height: 85vh;
             border: 2px solid #333;
             box-shadow: 0 0 20px rgba(0,0,0,0.8);
             z-index: 1001;
-        }
-        #lightbox-caption {
+        }}
+        #lightbox-caption {{
             margin-top: 15px;
             color: var(--text);
             font-size: 1.5rem;
             font-weight: bold;
-        }
-        .close-btn {
+        }}
+        .close-btn {{
             position: absolute;
             top: 20px;
             right: 40px;
@@ -118,10 +121,10 @@ HTML_HEADER = """<!DOCTYPE html>
             cursor: pointer;
             z-index: 1002;
             padding: 10px;
-        }
+        }}
         
         /* Nav Arrows */
-        .nav-btn {
+        .nav-btn {{
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
@@ -133,10 +136,10 @@ HTML_HEADER = """<!DOCTYPE html>
             padding: 20px;
             user-select: none;
             transition: color 0.2s;
-        }
-        .nav-btn:hover { color: var(--accent); }
-        .prev-btn { left: 20px; }
-        .next-btn { right: 20px; }
+        }}
+        .nav-btn:hover {{ color: var(--accent); }}
+        .prev-btn {{ left: 20px; }}
+        .next-btn {{ right: 20px; }}
         
     </style>
 </head>
@@ -144,6 +147,7 @@ HTML_HEADER = """<!DOCTYPE html>
     <header>
         <h1>SD1.5 -> Flux.2 Frankenflow</h1>
         <p class="subtitle">A heavily stylized, abstract illustration of a dragonfly in the style of...</p>
+        <a href="{GITHUB_URL}" class="repo-link">View Project on GitHub</a>
     </header>
 """
 
@@ -348,3 +352,4 @@ if __name__ == "__main__":
     generate_gallery()
 
 # EOF
+
