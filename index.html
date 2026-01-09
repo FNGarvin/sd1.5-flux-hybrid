@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SD1.5 -> Flux.2 Frankenflow</title>
+    <style>
+        :root { --bg: #121212; --card: #1e1e1e; --text: #e0e0e0; --accent: #bb86fc; }
+        body { font-family: sans-serif; background: var(--bg); color: var(--text); padding: 40px; margin: 0; }
+        header { text-align: center; margin-bottom: 60px; border-bottom: 1px solid #333; padding-bottom: 20px; }
+        h1 { margin: 0; font-size: 2.5rem; }
+        .subtitle { color: #888; margin-top: 10px; font-style: italic; }
+        .tier-section { margin-bottom: 80px; }
+        .tier-title { font-size: 1.8rem; color: var(--accent); border-left: 4px solid var(--accent); padding-left: 15px; margin-bottom: 20px; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        
+        /* Card Styles */
+        .card { background: var(--card); border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; display: block; cursor: pointer; }
+        .card-info { padding: 15px; text-align: center; }
+        .artist { font-weight: bold; display: block; font-size: 1.1rem; }
+
+        /* Lightbox Styles */
+        #lightbox {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        #lightbox img {
+            max-width: 85%;
+            max-height: 85vh;
+            border: 2px solid #333;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            z-index: 1001;
+        }
+        #lightbox-caption {
+            margin-top: 15px;
+            color: var(--text);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #fff;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1002;
+            padding: 10px;
+        }
+        
+        /* Nav Arrows */
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            font-size: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1002;
+            padding: 20px;
+            user-select: none;
+            transition: color 0.2s;
+        }
+        .nav-btn:hover { color: var(--accent); }
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+        
+    </style>
+</head>
+<body>
+    <header>
+        <h1>SD1.5 -> Flux.2 Frankenflow</h1>
+        <p class="subtitle">A heavily stylized, abstract illustration of a dragonfly in the style of...</p>
+    </header>
+<div class="tier-section"><div class="tier-title">Favorites</div><div class="gallery-grid">
+            <div class="card">
+                <img src="media/Naoto Hattori.png" alt="Naoto Hattori" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Naoto Hattori</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Ken Sugimori.png" alt="Ken Sugimori" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Ken Sugimori</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Olly Moss.png" alt="Olly Moss" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Olly Moss</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Trina Robbins.png" alt="Trina Robbins" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Trina Robbins</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Roy Lichtenstein.png" alt="Roy Lichtenstein" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Roy Lichtenstein</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Emily Balivet.png" alt="Emily Balivet" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Emily Balivet</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Henri Matisse.png" alt="Henri Matisse" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Henri Matisse</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Junko Mizuno.png" alt="Junko Mizuno" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Junko Mizuno</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Ernst Haeckel.png" alt="Ernst Haeckel" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Ernst Haeckel</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Alex Grey.png" alt="Alex Grey" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Alex Grey</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Amanda Sage.png" alt="Amanda Sage" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Amanda Sage</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Arthur Adams.png" alt="Arthur Adams" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Arthur Adams</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Charles Camoin.png" alt="Charles Camoin" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Charles Camoin</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Charley Harper.png" alt="Charley Harper" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Charley Harper</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Chris Dyer.png" alt="Chris Dyer" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Chris Dyer</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Chris Friel.png" alt="Chris Friel" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Chris Friel</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Duncan Grant.png" alt="Duncan Grant" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Duncan Grant</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Eiko Ojala.png" alt="Eiko Ojala" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Eiko Ojala</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Hans Erni.png" alt="Hans Erni" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Hans Erni</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Jim Mahfood.png" alt="Jim Mahfood" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Jim Mahfood</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/John Singer Sargent.png" alt="John Singer Sargent" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">John Singer Sargent</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Lisa Frank.png" alt="Lisa Frank" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Lisa Frank</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Milton Glaser.png" alt="Milton Glaser" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Milton Glaser</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Norman Ackroyd.png" alt="Norman Ackroyd" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Norman Ackroyd</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Paul Barson.png" alt="Paul Barson" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Paul Barson</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Salvidore Dali.png" alt="Salvidore Dali" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Salvidore Dali</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Tarsila do Amaral-bw.png" alt="Tarsila do Amaral-bw" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Tarsila do Amaral-bw</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Zao Wou-Ki.png" alt="Zao Wou-Ki" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Zao Wou-Ki</span>
+                </div>
+            </div>
+            </div></div><div class="tier-section"><div class="tier-title">B-tier</div><div class="gallery-grid">
+            <div class="card">
+                <img src="media/Bill Jacklin.png" alt="Bill Jacklin" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Bill Jacklin</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/David Lachapelle.png" alt="David Lachapelle" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">David Lachapelle</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Derek Gores.png" alt="Derek Gores" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Derek Gores</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Diane Dillon.png" alt="Diane Dillon" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Diane Dillon</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Ellen Gallagher.png" alt="Ellen Gallagher" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Ellen Gallagher</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Frans Masereel.png" alt="Frans Masereel" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Frans Masereel</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Goro Fujita.png" alt="Goro Fujita" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Goro Fujita</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Gregory Manchess.png" alt="Gregory Manchess" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Gregory Manchess</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Guiseppe Arcimboldo.png" alt="Guiseppe Arcimboldo" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Guiseppe Arcimboldo</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Guy Denning.png" alt="Guy Denning" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Guy Denning</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/HR Giger.png" alt="HR Giger" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">HR Giger</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Hans Makart.png" alt="Hans Makart" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Hans Makart</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/John Chamberlain.png" alt="John Chamberlain" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">John Chamberlain</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Justin Maller.png" alt="Justin Maller" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Justin Maller</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Raymond Duchamp-Villon.png" alt="Raymond Duchamp-Villon" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Raymond Duchamp-Villon</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Tarsila do Amaral.png" alt="Tarsila do Amaral" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Tarsila do Amaral</span>
+                </div>
+            </div>
+            </div></div><div class="tier-section"><div class="tier-title">Mediocre / Uncategorized</div><div class="gallery-grid">
+            <div class="card">
+                <img src="media/Alfred Joseph Casson.png" alt="Alfred Joseph Casson" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Alfred Joseph Casson</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Aristarkh Lentulov.png" alt="Aristarkh Lentulov" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Aristarkh Lentulov</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Brian Froud.png" alt="Brian Froud" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Brian Froud</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/David C Driskell.png" alt="David C Driskell" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">David C Driskell</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/David Downton.png" alt="David Downton" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">David Downton</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Edmund Dulac.png" alt="Edmund Dulac" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Edmund Dulac</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Edward Burne-Jones.png" alt="Edward Burne-Jones" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Edward Burne-Jones</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Frank Auerbach.png" alt="Frank Auerbach" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Frank Auerbach</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Hayv Kahraman.png" alt="Hayv Kahraman" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Hayv Kahraman</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Ivan Chermayeff.png" alt="Ivan Chermayeff" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Ivan Chermayeff</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Jean Metzinger.png" alt="Jean Metzinger" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Jean Metzinger</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/John Berkey.png" alt="John Berkey" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">John Berkey</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Karel Thole.png" alt="Karel Thole" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Karel Thole</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Lyonel Feininger.png" alt="Lyonel Feininger" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Lyonel Feininger</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/MC Escher.png" alt="MC Escher" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">MC Escher</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Marc Chagall.png" alt="Marc Chagall" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Marc Chagall</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Mary Blair.png" alt="Mary Blair" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Mary Blair</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Njideka Akunyili Crosby.png" alt="Njideka Akunyili Crosby" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Njideka Akunyili Crosby</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Odilon Redon.png" alt="Odilon Redon" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Odilon Redon</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Ossip Zadkine.png" alt="Ossip Zadkine" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Ossip Zadkine</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Paul Cezanne.png" alt="Paul Cezanne" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Paul Cezanne</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Paul Gauguin.png" alt="Paul Gauguin" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Paul Gauguin</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Piet Mondrian.png" alt="Piet Mondrian" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Piet Mondrian</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Richard Lindner.png" alt="Richard Lindner" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Richard Lindner</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Scott Naismith.png" alt="Scott Naismith" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Scott Naismith</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Tatsuro Kiuchi.png" alt="Tatsuro Kiuchi" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Tatsuro Kiuchi</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Van Gogh.png" alt="Van Gogh" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Van Gogh</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Wassily Kandinsky.png" alt="Wassily Kandinsky" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Wassily Kandinsky</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Will Barnet.png" alt="Will Barnet" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Will Barnet</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/William Zorach.png" alt="William Zorach" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">William Zorach</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <img src="media/Winsor Mccay.png" alt="Winsor Mccay" loading="lazy">
+                <div class="card-info">
+                    <span class="artist">Winsor Mccay</span>
+                </div>
+            </div>
+            </div></div>
+    <div id="lightbox">
+        <span class="close-btn">&times;</span>
+        
+        <span class="nav-btn prev-btn">&#10094;</span>
+        <span class="nav-btn next-btn">&#10095;</span>
+        
+        <img id="lightbox-img" src="" alt="">
+        <div id="lightbox-caption"></div>
+    </div>
+
+    <script>
+        // Select all gallery images
+        const images = Array.from(document.querySelectorAll('.card img'));
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const caption = document.getElementById('lightbox-caption');
+        const closeBtn = document.querySelector('.close-btn');
+        const prevBtn = document.querySelector('.prev-btn');
+        const nextBtn = document.querySelector('.next-btn');
+        
+        let currentIndex = 0;
+
+        // Open Lightbox
+        function openLightbox(index) {
+            currentIndex = index;
+            updateImage();
+            lightbox.style.display = 'flex';
+        }
+
+        // Close Lightbox
+        function closeLightbox() {
+            lightbox.style.display = 'none';
+        }
+
+        // Update Image Source
+        function updateImage() {
+            const img = images[currentIndex];
+            lightboxImg.src = img.src;
+            caption.textContent = img.alt;
+        }
+
+        // Navigation
+        function showNext() {
+            currentIndex = (currentIndex + 1) % images.length;
+            updateImage();
+        }
+
+        function showPrev() {
+            currentIndex = (currentIndex - 1 + images.length) % images.length;
+            updateImage();
+        }
+
+        // Event Listeners for Images
+        images.forEach((img, index) => {
+            img.addEventListener('click', () => openLightbox(index));
+        });
+
+        // Controls
+        closeBtn.addEventListener('click', closeLightbox);
+        
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showPrev();
+        });
+        
+        nextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showNext();
+        });
+
+        // Click background to close (ignore clicks on image or nav)
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.style.display === 'flex') {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') showNext();
+                if (e.key === 'ArrowLeft') showPrev();
+            }
+        });
+    </script>
+</body>
+</html>
